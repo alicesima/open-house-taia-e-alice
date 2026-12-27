@@ -27,12 +27,9 @@ header a{color:inherit;font-size:.95rem;text-underline-offset:3px}
 main{max-width:1040px;margin:auto;padding:40px 16px 48px;scroll-margin-top:0}
 h2{font-size:1.6rem;font-weight:800;color:var(--destaque)}
 .intro{color:var(--suave);max-width:52ch;margin-top:6px}
-.filtros{position:sticky;top:0;z-index:2;background:var(--fundo);display:flex;gap:8px;overflow-x:auto;padding:14px 0;margin:8px 0 8px}
 button{font:600 .9rem Raleway,sans-serif;border:1.5px solid var(--vinho);background:var(--vinho);color:#fff;border-radius:99px;min-height:44px;padding:8px 16px;cursor:pointer}
-.filtros button{flex:none;background:transparent;color:var(--texto);border-color:var(--linha)}
-.filtros button[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#3d0009}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
-ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
+ul{list-style:none;padding:0;margin-top:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
 @media(min-width:700px){ul{grid-template-columns:repeat(3,1fr);gap:40px 24px}}
 @media(min-width:1000px){ul{grid-template-columns:repeat(4,1fr)}}
 li{display:flex;flex-direction:column;gap:6px}
@@ -66,11 +63,6 @@ summary{cursor:pointer;padding:12px;font-weight:600}
 <main id="presentes">
   <h2>Lista de presentes</h2>
   <p class="intro">Os presentes são simbólicos: escolha o que mais te divertir e mande o valor por Pix. O que vale é ter você com a gente.</p>
-  <div class="filtros">
-    <button data-o="lista" aria-pressed="true">Ordem da lista</button>
-    <button data-o="menor" aria-pressed="false">Menor preço</button>
-    <button data-o="maior" aria-pressed="false">Maior preço</button>
-  </div>
   <ul id="lista"></ul>
   <div class="livre"><p>Prefere escolher o valor?</p><button id="livre">Fazer um Pix de qualquer valor</button></div>
 </main>
@@ -2409,9 +2401,9 @@ const IMG=['data:image/webp;base64,UklGRhIqAABXRUJQVlA4IAYqAADw9wCdASrMAcwBPnk8m
 const $=id=>document.getElementById(id);
 const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 
-function render(o){
+function render(){
   const l=P.map(([e,n,v,o],i)=>[e,n,v,o,IMG[i]]);
-  if(o!=="lista") l.sort((a,b)=>o==="menor"?a[2]-b[2]:b[2]-a[2]);
+  l.sort((a,b)=>a[2]-b[2]);
   $("lista").replaceChildren(...l.map(([e,n,v,obs,img])=>{
     const li=document.createElement("li");
     li.innerHTML=`<img src="${img}" alt="" loading="lazy"><h3>${n}</h3>${obs?`<em>${obs}</em>`:""}<strong>${brl(v)}</strong><button>Quero presentear</button>`;
@@ -2419,10 +2411,6 @@ function render(o){
     return li;
   }));
 }
-document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("[data-o]").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  render(b.dataset.o);
-});
 
 // Código Pix (padrão BR Code do Banco Central)
 const campo=(id,v)=>id+String(v.length).padStart(2,"0")+v;
@@ -2471,7 +2459,7 @@ function contar(){
   $("contagem").innerHTML=[[s/86400,"dias"],[s/3600%24,"horas"],[s/60%60,"min"],[s%60,"seg"]]
     .map(([n,r])=>`<div><b>${String(Math.floor(n)).padStart(2,"0")}</b>${r}</div>`).join("");
 }
-render("lista");contar();setInterval(contar,1000);
+render();contar();setInterval(contar,1000);
 </script>
 </body>
 </html>
